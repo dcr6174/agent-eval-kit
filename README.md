@@ -9,7 +9,7 @@ The whole loop runs **offline by default**. The scripted mock agent, demo tools 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-276749) ![Tests](https://img.shields.io/badge/tests-63%20passing-276749) ![License](https://img.shields.io/badge/license-MIT-276749)
 [![CI](https://github.com/dcr6174/agent-eval-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/dcr6174/agent-eval-kit/actions/workflows/ci.yml)
 
-![The HTML report: headline metrics, pass rate by tag, and per-task trial outcomes with the first failure reason](docs/report.png)
+![The HTML report: pass rate with pass@k and pass^k, cost and latency tiles, a callout for the three failing tasks, and the task table with failing tasks first](docs/report.png)
 
 ## What it does
 
@@ -20,7 +20,7 @@ The whole loop runs **offline by default**. The scripted mock agent, demo tools 
 5. Repeats with `--trials N` and reports **pass@k, pass^k and consistency**, plus tool-call precision/recall, turns, latency p50/p95, tokens and estimated cost.
 6. Writes `results.json`, a **self-contained HTML report** (inline CSS/JS, no CDN) and a **Markdown summary** for PR comments. `agent-eval compare` diffs two runs.
 
-![An expanded trace: a flaky task where one trial summed a cancelled order](docs/report-trace.png)
+![An expanded trace: a flaky task where one trial summed a cancelled order, shown as a user, assistant and tool-call timeline with grader results](docs/report-trace.png)
 
 ## Why these choices
 
@@ -48,9 +48,12 @@ agent-eval run suites/demo.yaml --agent mock --trials 3 --out runs/ --prices pri
 Expected output (abridged):
 
 ```text
-│ calc-budget            │    0/3 │ max_tool_calls: 2 calls > max 1           │
-│ order-customer-total   │    2/3 │ numeric: expected 94.4 ± 0.005, got 109.4 │
-│ weather-fahrenheit     │    0/3 │ numeric: expected 26.6 ± 0.1, got -3      │
+status  task                    trials  passed  first failure
+FAIL    calc-budget             ○○○        0/3  max_tool_calls: 2 calls > max 1
+FAIL    weather-fahrenheit      ○○○        0/3  numeric: expected 26.6 ± 0.1, got -3
+FLAKY   order-customer-total    ○●●        2/3  numeric: expected 94.4 ± 0.005, got 109.4
+PASS    calc-basic              ●●●        3/3
+...
 pass_rate=0.79  pass@3=0.82  pass^3=0.73  tool_p/r=0.9231/0.9231  avg_turns=2.18  p50=1366ms  cost=$0.0173
 results: runs/demo-mock-<timestamp>/results.json
 report:  runs/demo-mock-<timestamp>/report.html
@@ -64,6 +67,8 @@ Compare two runs (exit code 1 on regressions with `--fail-on-regression`):
 ```bash
 agent-eval compare runs/A/results.json runs/B/results.json --out runs/compare
 ```
+
+![The comparison page: regressions and improvements first, with labelled deltas](docs/compare.png)
 
 Other commands: `agent-eval validate suites/demo.yaml` checks a suite without running it; `agent-eval report results.json` re-renders the HTML/Markdown.
 
