@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- HTML report redesign: verdict tiles (pass rate, pass@k / pass^k, cost, p50/p95 latency),
+  a "tasks failing" callout, a task table sorted failing-first with status pills, trial dots,
+  turns, latency and cost, and a conversation-style trace view with collapsible payloads and
+  clear grader results. Light and dark themes, print styles, mobile layout.
+- Comparison page lists regressions and improvements first; deltas carry arrows and words.
+- Terminal and Markdown summaries list failing tasks first.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

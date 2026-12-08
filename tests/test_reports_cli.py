@@ -56,6 +56,9 @@ def test_html_report_is_self_contained_and_escaped(demo_run):
         assert tid in html
     assert html.count('<details class="task"') == len(demo_run.tasks)
     assert "pass^3" in html and "Est. cost" in html
+    rows = html[html.index('<table id="tasks"') :]
+    assert rows.index("calc-budget") < rows.index("calc-basic")  # failing tasks are listed first
+    assert "3 tasks failing" in html
 
 
 def test_markdown_summary(demo_run):
@@ -79,6 +82,7 @@ def test_compare_detects_regressions_and_improvements(demo_run):
     assert "**Regressions:** `calc-basic`" in md
     html = render_compare_html(diff)
     assert "regressed" in html and "improved" in html
+    assert "worse" in html and "better" in html  # deltas are labelled, not colour-only
 
 
 def test_compare_handles_added_and_removed_tasks(demo_run):
