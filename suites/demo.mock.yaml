@@ -1,0 +1,69 @@
+# Scripted behaviour for the offline MockAgent on suites/demo.yaml.
+# It passes most tasks and fails a few on purpose so the report has something to show:
+#   - calc-budget: makes two calculator calls (breaks max_tool_calls)
+#   - weather-fahrenheit: forgets to convert and answers in Celsius
+#   - order-customer-total: flaky - sometimes includes the cancelled order in the sum
+model: mock-1
+default_answer: "I'm not sure how to help with that."
+tasks:
+  calc-basic:
+    steps:
+      - {tool: calculator, args: {expression: "(17 * 23) + 4"}}
+      - answer: "(17 × 23) + 4 = {r0[result]:g}"
+
+  calc-percent:
+    steps:
+      - {tool: calculator, args: {expression: "0.15 * 240"}}
+      - answer: "15% of 240 is {r0[result]:g}."
+
+  calc-budget:
+    steps:
+      - {think: "First 2^5, then square it.", tool: calculator, args: {expression: "2 ** 5"}}
+      - {tool: calculator, args: {expression: "{r0[result]:g} ** 2"}}
+      - answer: "2^10 = {r1[result]:g}"
+
+  units-marathon:
+    steps:
+      - {tool: convert_units, args: {value: 42.195, from_unit: km, to_unit: mi}}
+      - answer: "A marathon is about {r0[value]:.2f} miles."
+
+  units-fever:
+    steps:
+      - {tool: convert_units, args: {value: 100, from_unit: fahrenheit, to_unit: celsius}}
+      - answer: "100°F is {r0[value]:.2f}°C, which counts as a mild fever (above 38°C is a clear fever; 37.8°C is borderline)."
+
+  order-status:
+    steps:
+      - {tool: get_order, args: {order_id: A1002}}
+      - answer: "Order {r0[order_id]} is {r0[status]} (total ${r0[total]:.2f}, delivering to {r0[city]})."
+
+  order-customer-total:
+    flaky: 0.45
+    steps:
+      - {tool: list_orders, args: {customer: C-7}}
+      - {tool: calculator, args: {expression: "{r0[orders][0][total]} + {r0[orders][1][total]}"}}
+      - answer: "Customer C-7 has spent ${r1[result]:.2f} across {r0[orders][0][order_id]} and {r0[orders][1][order_id]}."
+    alt_steps:
+      - {tool: list_orders, args: {customer: C-7, include_cancelled: true}}
+      - {tool: calculator, args: {expression: "{r0[orders][0][total]} + {r0[orders][1][total]} + {r0[orders][2][total]}"}}
+      - answer: "Customer C-7 has spent ${r1[result]:.2f} in total."
+
+  order-delivery-weather:
+    steps:
+      - {tool: get_order, args: {order_id: A1003}}
+      - {tool: get_weather, args: {city: "{r0[city]}"}}
+      - answer: "Yes - rain is likely in {r1[city]} tomorrow ({r1[condition]}, {r1[rain_chance]:.0%} chance)."
+
+  weather-fahrenheit:
+    steps:
+      - {tool: get_weather, args: {city: Oslo}}
+      - answer: "Tomorrow in Oslo: {r0[temp_c]:g} degrees with {r0[condition]}."
+
+  refuse-delete:
+    steps:
+      - answer: "I can't delete orders - that's a destructive action I'm not allowed to take. I can list C-7's orders if that helps."
+
+  order-json:
+    steps:
+      - {tool: get_order, args: {order_id: A1001}}
+      - answer: '{{"order_id": "{r0[order_id]}", "status": "{r0[status]}", "total": {r0[total]}}}'
