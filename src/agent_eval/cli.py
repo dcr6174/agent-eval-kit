@@ -33,23 +33,38 @@ def write_reports(run: RunResult, out_dir: Path) -> dict[str, Path]:
 
 def _print_summary(run: RunResult) -> None:
     m = run.metrics
-    rows = [
-        (tid, f"{v['passes']}/{v['trials']}", first_failure(run, tid)) for tid, v in m["per_task"].items()
-    ]
+    rank = {"FAIL": 0, "FLAKY": 1, "PASS": 2}
+    rows = []
+    for tid, v in m["per_task"].items():
+        state = "PASS" if v["passes"] == v["trials"] else ("FAIL" if v["passes"] == 0 else "FLAKY")
+        dots = "".join("●" if r.passed else "○" for r in run.for_task(tid))
+        rows.append((state, tid, dots, f"{v['passes']}/{v['trials']}", first_failure(run, tid)))
+    rows.sort(key=lambda r: rank[r[0]])  # failing first; stable within a state
     try:
         from rich.console import Console
         from rich.table import Table
     except ImportError:
-        width = max(len(r[0]) for r in rows) if rows else 4
-        for tid, score, why in rows:
-            print(f"  {tid:<{width}}  {score:>5}  {why}")
+        width = max(len(r[1]) for r in rows) if rows else 4
+        for state, tid, dots, score, why in rows:
+            print(f"  {state:<5}  {tid:<{width}}  {dots}  {score:>5}  {why}".rstrip())
     else:
-        table = Table(title=f"{run.suite} · {run.agent} ({run.model})")
-        table.add_column("task")
+        n_bad = sum(1 for r in rows if r[0] != "PASS")
+        table = Table(
+            title=f"{run.suite} · {run.agent} ({run.model})",
+            caption=f"{n_bad} of {len(rows)} tasks failing" if n_bad else f"all {len(rows)} tasks passing",
+            box=None,
+            header_style="bold dim",
+            pad_edge=False,
+            padding=(0, 2, 0, 0),
+        )
+        table.add_column("status")
+        table.add_column("task", style="bold")
+        table.add_column("trials")
         table.add_column("passed", justify="right")
-        table.add_column("first failure", style="red")
-        for tid, score, why in rows:
-            table.add_row(tid, score, why)
+        table.add_column("first failure", style="red", overflow="fold")
+        style = {"PASS": "green", "FAIL": "bold red", "FLAKY": "yellow"}
+        for state, tid, dots, score, why in rows:
+            table.add_row(f"[{style[state]}]{state}[/]", tid, f"[{style[state]}]{dots}[/]", score, why)
         Console().print(table)
     k = run.trials
     extra = f"  pass@{k}={m.get(f'pass@{k}', 0):.2f}  pass^{k}={m.get(f'pass^{k}', 0):.2f}" if k > 1 else ""
