@@ -1,0 +1,12 @@
+# Price table for cost estimates, in currency units per MILLION tokens.
+#
+# PLACEHOLDER NUMBERS ONLY. These values are illustrative and are NOT the real
+# prices of any model. Copy this file to pricing.yaml (picked up automatically)
+# or pass --prices, and fill in your provider's current published prices.
+currency: USD
+models:
+  mock-1: {input_per_mtok: 1.00, output_per_mtok: 5.00}             # placeholder
+  claude-sonnet-5-5: {input_per_mtok: 0.00, output_per_mtok: 0.00}  # placeholder - fill in
+  llama3.1: {input_per_mtok: 0.00, output_per_mtok: 0.00}           # local model: compute cost only
+# Used for any model not listed above. Remove it to show unknown models as cost 0 with a warning.
+# default: {input_per_mtok: 0.00, output_per_mtok: 0.00}

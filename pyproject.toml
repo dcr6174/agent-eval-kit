@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-eval-kit"
+version = "0.1.0"
+description = "A small, provider-agnostic harness for evaluating tool-using LLM agents: YAML task suites, deterministic tools, pure graders, traces, and a self-contained HTML report."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Chandrashekhar Reddy" }]
+keywords = ["llm", "agents", "evaluation", "tool-use", "benchmark"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+# Pretty terminal tables (plain-text fallback without it).
+rich = ["rich>=13.0"]
+# Real agent adapters. Neither is needed for the offline mock agent or for CI.
+anthropic = ["anthropic>=0.40"]
+openai = ["openai>=1.30"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "black>=24.0",
+    "mypy>=1.10",
+    "types-PyYAML",
+    "anthropic>=0.40",
+    "openai>=1.30",
+]
+
+[project.scripts]
+agent-eval = "agent_eval.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/dcr6174/agent-eval-kit"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "W", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Inline CSS/JS for the single-file HTML report reads better unwrapped.
+"src/agent_eval/report_html.py" = ["E501"]
+
+[tool.black]
+line-length = 110
+target-version = ["py310"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+exclude = ["^tests/"]
