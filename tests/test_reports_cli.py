@@ -132,3 +132,9 @@ def test_cli_fail_under(tmp_path):
     ]
     assert main(args + ["--fail-under", "0.5"]) == 1
     assert main(args) == 0
+
+
+@pytest.mark.parametrize("threshold", ["nan", "inf", "-0.1", "1.01"])
+def test_invalid_pass_gate_stops_before_loading_suite(threshold, capsys):
+    assert main(["run", "missing.yaml", "--fail-under", threshold]) == 2
+    assert "--fail-under" in capsys.readouterr().err

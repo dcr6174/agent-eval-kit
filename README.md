@@ -1,12 +1,16 @@
 # agent-eval-kit
 
+Measure a tool-using agent against a repeatable suite. After installation, run `agent-eval run suites/demo.yaml --agent mock --trials 3 --out runs/ --name demo-mock --prices pricing.example.yaml --fail-under 0.7 --quiet`. Open `runs/demo-mock/summary.md` to see 26 passes across 33 trials, including deliberately failing examples.
+
+Use a fraction from 0 to 1 for `--fail-under`. Invalid thresholds exit with code 2 before the suite loads. A valid threshold above the measured pass rate returns 1.
+
 A small, provider-agnostic harness for evaluating **tool-using LLM agents**. Describe tasks in YAML, back the tools with deterministic Python functions, grade each run with pure, tested graders, and get a single-file HTML report with every trace one click away.
 
-Most agent "evals" are a handful of prompts and a vibe check. This one treats an agent run as data: every message, tool call, argument, result, token and millisecond is recorded, graded, and comparable run to run. That gives you a regression gate you can put in CI.
+Reports contain prompts, tool calls, arguments and responses. Use synthetic examples for CI and check traces for sensitive content before sharing.
 
 The whole loop runs **offline by default**. The scripted mock agent, demo tools and graders need no API key or network, so you can try the harness, write suites and run CI for free. Real model adapters are thin, optional extras.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-276749) ![Tests](https://img.shields.io/badge/tests-63%20passing-276749) ![License](https://img.shields.io/badge/license-MIT-276749)
+![Python](https://img.shields.io/badge/Python-3.10%2B-276749) ![License](https://img.shields.io/badge/license-MIT-276749)
 [![CI](https://github.com/dcr6174/agent-eval-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/dcr6174/agent-eval-kit/actions/workflows/ci.yml)
 
 ![The HTML report: pass rate with pass@k and pass^k, cost and latency tiles, a callout for the three failing tasks, and the task table with failing tasks first](docs/report.png)
@@ -222,7 +226,7 @@ src/agent_eval/
   cli.py             agent-eval run | compare | report | validate
 suites/              demo.yaml and its mock script
 pricing.example.yaml placeholder price table
-tests/               63 tests; real adapters are tested only against mocked HTTP
+tests/               Real adapters are tested only against mocked HTTP
 ```
 
 ## Testing
