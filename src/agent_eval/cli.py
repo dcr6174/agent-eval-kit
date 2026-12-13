@@ -84,6 +84,8 @@ def _agent_kwargs(args: argparse.Namespace, prefix: str = "") -> dict[str, Any]:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.fail_under is not None and not 0 <= args.fail_under <= 1:
+        raise ValueError("--fail-under must be a number between 0 and 1")
     suite = load_suite(args.suite)
     if not suite.tools_module:
         raise SuiteError(suite.source, ["'tools_module' is required to run a suite"])
